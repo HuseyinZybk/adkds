@@ -1,0 +1,12 @@
+{
+  "name": "retail-dss-frontend",
+  "version": "1.0.0",
+  "description": "Retail DSS Frontend - Static files",
+  "scripts": {
+    "start": "echo 'Static frontend - no build required'",
+    "build": "echo 'No build step needed for static files'"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnostic - Retail DSS</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 { color: #667eea; margin-bottom: 10px; }
+    .info-box {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      border-left: 4px solid #667eea;
+    }
+    .success { border-left-color: #10b981; background: #f0fdf4; }
+    .error { border-left-color: #ef4444; background: #fef2f2; }
+    .warning { border-left-color: #f59e0b; background: #fffbeb; }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      margin: 5px;
+      transition: transform 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    button:active { transform: translateY(0); }
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .test-card {
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 15px;
+      transition: all 0.3s;
+    }
+    .test-card:hover { border-color: #667eea; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .test-card h3 { color: #1e293b; margin-bottom: 10px; font-size: 18px; }
+    .status { display: inline-block; padding: 4px 12px; border-radius: 4px; font-weight: 600; font-size: 12px; }
+    .status.ok { background: #d1fae5; color: #065f46; }
+    .status.fail { background: #fee2e2; color: #991b1b; }
+    .status.pending { background: #fef3c7; color: #92400e; }
+    .code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔧 Sistema de Diagnóstico Completo</h1>
+    <p style="color: #64748b; margin-bottom: 30px;">Diagnostique todos los problemas de conexión y visualice el estado del sistema</p>
+
+    <div class="info-box">
+      <strong>🌐 URL Actual:</strong> <span class="code" id="currentUrl"></span><br>
+      <strong>🔗 API Base URL:</strong> <span class="code" id="apiBaseUrl"></span><br>
+      <strong>📡 Preview Endpoint:</strong> <span class="code">https://c16fe9a8-332e-4cd7-a6f2-312b001c8622.preview.emergentagent.com</span>
+    </div>
+
+    <div style="margin: 20px 0;">
+      <button onclick="runFullDiagnostic()">🔍 Ejecutar Diagnóstico Completo</button>
+      <button onclick="testWhatIf()">🎯 Probar Simulación What-If</button>
+      <button onclick="clearResults()">🗑️ Limpiar Resultados</button>
+    </div>
+
+    <div id="results"></div>
+
+    <div class="info-box warning" style="margin-top: 30px;">
+      <h3>⚠️ Si ve errores HTTP 520:</h3>
+      <ul style="margin-left: 20px; margin-top: 10px;">
+        <li>El servidor backend está ejecutándose en <code>localhost:3000</code></li>
+        <li>Las URLs relativas (<code>/api/*</code>) deberían funcionar automáticamente</li>
+        <li>Si sigue viendo errores, el proxy de Emergent puede no estar enrutando correctamente</li>
+        <li>Pruebe acceder directamente: <code>http://localhost:3000</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Display current environment info
+    document.getElementById('currentUrl').textContent = window.location.href;
+    document.getElementById('apiBaseUrl').textContent = window.location.origin;
+
+    const API_BASE_URL = ''; // Relative paths
+
+    async function testEndpoint(name, endpoint, method = 'GET', body = null) {
+      const startTime = Date.now();
+      
+      try {
+        console.log(`Testing ${name}: ${method} ${endpoint}`);
+        
+        const options = {
+          method,
+          headers: { 'Content-Type': 'application/json' }
+        };
+        
+        if (body) options.body = JSON.stringify(body);
+
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+        const duration = Date.now() - startTime;
+        
+        console.log(`Response: ${response.status} (${duration}ms)`);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`HTTP ${response.status}: ${errorText.substring(0, 100)}`);
+        }
+        
+        const data = await response.json();
+        
+        return {
+          success: true,
+          status: response.status,
+          duration,
+          data: JSON.stringify(data, null, 2).substring(0, 500)
+        };
+      } catch (error) {
+        console.error(`Error: ${error.message}`);
+        return {
+          success: false,
+          error: error.message,
+          duration: Date.now() - startTime
+        };
+      }
+    }
+
+    async function runFullDiagnostic() {
+      const results = document.getElementById('results');
+      results.innerHTML = '<h2 style="color: #667eea;">Ejecutando Pruebas...</h2>';
+
+      const tests = [
+        { name: '🏥 Health Check', endpoint: '/api/health' },
+        { name: '🏪 API Tiendas', endpoint: '/api/stores' },
+        { name: '📊 API Dashboard', endpoint: '/api/dashboard/summary' },
+        { name: '👥 API Empleados', endpoint: '/api/employees/performance' },
+        { name: '📈 API KPI', endpoint: '/api/kpi/monthly' }
+      ];
+
+      let html = '<div class="test-grid">';
+      
+      for (const test of tests) {
+        const result = await testEndpoint(test.name, test.endpoint);
+        
+        html += `
+          <div class="test-card">
+            <h3>${test.name}</h3>
+            <p><strong>Endpoint:</strong> <span class="code">${test.endpoint}</span></p>
+            <p><strong>Estado:</strong> <span class="status ${result.success ? 'ok' : 'fail'}">
+              ${result.success ? '✅ OK' : '❌ FAIL'}
+            </span></p>
+            <p><strong>Tiempo:</strong> ${result.duration}ms</p>
+            ${result.success ? 
+              `<details><summary>Ver Datos</summary><pre>${result.data}...</pre></details>` :
+              `<p style="color: #ef4444; margin-top: 10px;"><strong>Error:</strong> ${result.error}</p>`
+            }
+          </div>
+        `;
+        
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+      
+      html += '</div>';
+      results.innerHTML = html;
+    }
+
+    async function testWhatIf() {
+      const results = document.getElementById('results');
+      results.innerHTML = '<h2 style="color: #667eea;">Probando Simulación What-If...</h2>';
+
+      const result = await testEndpoint(
+        '🎯 Simulación What-If',
+        '/api/whatif',
+        'POST',
+        {
+          scenario_name: 'Prueba de Diagnóstico',
+          lat: 38.45,
+          lng: 27.15,
+          rent_cost: 50000,
+          expected_traffic: 5000,
+          staff_count: 10,
+          avg_wage: 28000,
+          competition_index: 0.5,
+          online_share: 0.20
+        }
+      );
+
+      let html = `<div class="info-box ${result.success ? 'success' : 'error'}">`;
+      
+      if (result.success) {
+        html += `
+          <h3>✅ Simulación Exitosa</h3>
+          <p><strong>Tiempo de Respuesta:</strong> ${result.duration}ms</p>
+          <p><strong>Datos Recibidos:</strong></p>
+          <pre>${result.data}</pre>
+        `;
+      } else {
+        html += `
+          <h3>❌ Simulación Fallida</h3>
+          <p><strong>Error:</strong> ${result.error}</p>
+          <p><strong>Tiempo hasta Error:</strong> ${result.duration}ms</p>
+          <h4 style="margin-top: 15px;">Posibles Causas:</h4>
+          <ul style="margin-left: 20px;">
+            <li>El servidor backend no está respondiendo</li>
+            <li>Problema de CORS o proxy</li>
+            <li>Timeout en la solicitud</li>
+            <li>Error HTTP 520 (problema de gateway/proxy)</li>
+          </ul>
+        `;
+      }
+      
+      html += '</div>';
+      results.innerHTML = html;
+    }
+
+    function clearResults() {
+      document.getElementById('results').innerHTML = '';
+    }
+
+    // Auto-run on load
+    window.addEventListener('load', () => {
+      setTimeout(runFullDiagnostic, 1000);
+    });
+  </script>
+</body>
+</html>

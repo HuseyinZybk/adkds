@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Test - Retail DSS</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1200px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .test-result {
+      background: white;
+      padding: 20px;
+      margin: 10px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .success { border-left: 4px solid #10b981; }
+    .error { border-left: 4px solid #ef4444; }
+    .loading { border-left: 4px solid #f59e0b; }
+    pre {
+      background: #f8f8f8;
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔧 API Connection Test</h1>
+  <p>Testing API connections to verify the fix...</p>
+  
+  <div>
+    <button onclick="testAllAPIs()">Test All APIs</button>
+    <button onclick="clearResults()">Clear Results</button>
+  </div>
+  
+  <div id="results"></div>
+
+  <script>
+    const API_BASE_URL = ''; // Use relative path
+
+    async function testAPI(name, endpoint, method = 'GET', body = null) {
+      const resultDiv = document.createElement('div');
+      resultDiv.className = 'test-result loading';
+      resultDiv.innerHTML = `<h3>Testing: ${name}</h3><p>Loading...</p>`;
+      document.getElementById('results').appendChild(resultDiv);
+
+      try {
+        console.log(`Testing ${name}: ${method} ${endpoint}`);
+        
+        const options = {
+          method,
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        };
+        
+        if (body) {
+          options.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+        
+        console.log(`Response status: ${response.status}`);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        resultDiv.className = 'test-result success';
+        resultDiv.innerHTML = `
+          <h3>✅ ${name} - SUCCESS</h3>
+          <p><strong>Status:</strong> ${response.status} OK</p>
+          <p><strong>Endpoint:</strong> ${method} ${endpoint}</p>
+          <pre>${JSON.stringify(data, null, 2).substring(0, 500)}...</pre>
+        `;
+      } catch (error) {
+        console.error(`Error testing ${name}:`, error);
+        resultDiv.className = 'test-result error';
+        resultDiv.innerHTML = `
+          <h3>❌ ${name} - FAILED</h3>
+          <p><strong>Error:</strong> ${error.message}</p>
+          <p><strong>Endpoint:</strong> ${method} ${endpoint}</p>
+        `;
+      }
+    }
+
+    async function testAllAPIs() {
+      document.getElementById('results').innerHTML = '';
+      
+      await testAPI('Health Check', '/api/health');
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      await testAPI('Stores API', '/api/stores');
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      await testAPI('Dashboard Summary', '/api/dashboard/summary');
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      await testAPI('Employee Performance', '/api/employees/performance');
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      await testAPI('What-If Scenario', '/api/whatif', 'POST', {
+        scenario_name: 'Test Scenario',
+        lat: 38.45,
+        lng: 27.15,
+        rent_cost: 50000,
+        expected_traffic: 5000,
+        staff_count: 10,
+        avg_wage: 28000,
+        competition_index: 0.5,
+        online_share: 0.20
+      });
+    }
+
+    function clearResults() {
+      document.getElementById('results').innerHTML = '';
+    }
+
+    // Auto-test on page load
+    window.addEventListener('load', () => {
+      setTimeout(testAllAPIs, 1000);
+    });
+  </script>
+</body>
+</html>

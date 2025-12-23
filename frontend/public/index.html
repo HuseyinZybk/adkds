@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retail DSS - Karar Destek Sistemi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="bi bi-graph-up-arrow"></i> Retail DSS
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link active" href="/">Ana Sayfa</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/dashboard.html">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/map.html">Mağaza Haritası</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/workforce.html">Personel Verimliliği</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/whatif.html">Senaryo Analizi</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="py-5" style="background: linear-gradient(135deg, #2563eb, #7c3aed); color: white;">
+    <div class="container text-center">
+      <h1 class="display-4 fw-bold mb-4">Konum Bazlı Kârlılık ve Verimlilik Analizi</h1>
+      <p class="lead mb-4">Perakende işletmeniz için kapsamlı karar destek sistemi</p>
+      <a href="/dashboard.html" class="btn btn-light btn-lg me-3">
+        <i class="bi bi-speedometer2"></i> Dashboard'a Git
+      </a>
+      <a href="/whatif.html" class="btn btn-outline-light btn-lg">
+        <i class="bi bi-lightbulb"></i> Senaryo Analizi
+      </a>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-5">
+    <div class="container">
+      <div class="row text-center mb-5">
+        <div class="col">
+          <h2 class="fw-bold">Sistem Özellikleri</h2>
+          <p class="text-muted">İşletmenizi büyütmek için gereken tüm analiz araçları</p>
+        </div>
+      </div>
+      
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card h-100 text-center p-4">
+            <div class="mb-3">
+              <i class="bi bi-geo-alt-fill" style="font-size: 3rem; color: #2563eb;"></i>
+            </div>
+            <h4 class="fw-bold">Mağaza Haritası</h4>
+            <p class="text-muted">Tüm mağazalarınızı harita üzerinde görselleştirin ve performanslarını karşılaştırın.</p>
+            <a href="/map.html" class="btn btn-outline-primary mt-auto">Haritayı Gör</a>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card h-100 text-center p-4">
+            <div class="mb-3">
+              <i class="bi bi-currency-dollar" style="font-size: 3rem; color: #10b981;"></i>
+            </div>
+            <h4 class="fw-bold">Kârlılık Analizi</h4>
+            <p class="text-muted">Mağaza bazında gelir, gider ve kârlılık analizleri ile finansal performansı izleyin.</p>
+            <a href="/dashboard.html" class="btn btn-outline-success mt-auto">Analize Git</a>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card h-100 text-center p-4">
+            <div class="mb-3">
+              <i class="bi bi-people-fill" style="font-size: 3rem; color: #7c3aed;"></i>
+            </div>
+            <h4 class="fw-bold">Personel Verimliliği</h4>
+            <p class="text-muted">Çalışan performansını izleyin, verimlilik oranlarını analiz edin.</p>
+            <a href="/workforce.html" class="btn btn-outline-primary mt-auto">Verilere Bak</a>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card h-100 text-center p-4">
+            <div class="mb-3">
+              <i class="bi bi-graph-up" style="font-size: 3rem; color: #f59e0b;"></i>
+            </div>
+            <h4 class="fw-bold">Trend Analizi</h4>
+            <p class="text-muted">Aylık satış, ciro ve müşteri trafiği trendlerini görselleştirin.</p>
+            <a href="/dashboard.html" class="btn btn-outline-warning mt-auto">Grafikleri Gör</a>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card h-100 text-center p-4">
+            <div class="mb-3">
+              <i class="bi bi-lightbulb-fill" style="font-size: 3rem; color: #ef4444;"></i>
+            </div>
+            <h4 class="fw-bold">Senaryo Simülasyonu</h4>
+            <p class="text-muted">Yeni mağaza konumları için kârlılık tahminleri yapın ve risk analizi gerçekleştirin.</p>
+            <a href="/whatif.html" class="btn btn-outline-danger mt-auto">Simülasyon Yap</a>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card h-100 text-center p-4">
+            <div class="mb-3">
+              <i class="bi bi-speedometer2" style="font-size: 3rem; color: #06b6d4;"></i>
+            </div>
+            <h4 class="fw-bold">KPI Dashboard</h4>
+            <p class="text-muted">Kritik performans göstergelerini tek bir ekranda izleyin ve hızlı kararlar verin.</p>
+            <a href="/dashboard.html" class="btn btn-outline-info mt-auto">Dashboard</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Stats -->
+  <section class="py-5 bg-light">
+    <div class="container">
+      <div class="row g-4" id="quickStats">
+        <div class="col-md-3">
+          <div class="kpi-card success text-center">
+            <i class="bi bi-shop" style="font-size: 2rem; color: #10b981;"></i>
+            <div class="kpi-value" id="totalStores">-</div>
+            <div class="kpi-label">Aktif Mağaza</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card" style="border-left-color: #7c3aed;" class="text-center">
+            <i class="bi bi-people" style="font-size: 2rem; color: #7c3aed;"></i>
+            <div class="kpi-value" id="totalEmployees">-</div>
+            <div class="kpi-label">Çalışan</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card warning text-center">
+            <i class="bi bi-currency-exchange" style="font-size: 2rem; color: #f59e0b;"></i>
+            <div class="kpi-value" id="totalRevenue">-</div>
+            <div class="kpi-label">Toplam Ciro</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card success text-center">
+            <i class="bi bi-graph-up-arrow" style="font-size: 2rem; color: #10b981;"></i>
+            <div class="kpi-value" id="totalProfit">-</div>
+            <div class="kpi-label">Net Kâr</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer mt-5">
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2025 Retail DSS. Tüm hakları saklıdır.</p>
+      <p class="text-muted">Konum Bazlı Kârlılık ve Verimlilik Analiz Sistemi</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+    // Load quick stats
+    async function loadQuickStats() {
+      try {
+        const data = await apiRequest('/api/dashboard/summary');
+        if (data.success) {
+          const { summary } = data.data;
+          document.getElementById('totalStores').textContent = summary.total_stores || 0;
+          document.getElementById('totalEmployees').textContent = summary.total_employees || 0;
+          document.getElementById('totalRevenue').textContent = formatCurrency(summary.total_revenue);
+          document.getElementById('totalProfit').textContent = formatCurrency(summary.total_profit);
+        }
+      } catch (error) {
+        console.error('Error loading quick stats:', error);
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      setActiveNav('/');
+      loadQuickStats();
+    });
+  </script>
+</body>
+</html>

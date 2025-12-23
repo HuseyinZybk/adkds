@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Retail DSS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="bi bi-graph-up-arrow"></i> Retail DSS
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Ana Sayfa</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="/dashboard.html">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/map.html">Mağaza Haritası</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/workforce.html">Personel Verimliliği</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/whatif.html">Senaryo Analizi</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <section class="py-4" style="background: linear-gradient(135deg, #2563eb, #7c3aed); color: white;">
+    <div class="container">
+      <h2 class="fw-bold mb-0"><i class="bi bi-speedometer2"></i> Executive Dashboard</h2>
+      <p class="mb-0">Performans göstergeleri ve trend analizleri</p>
+    </div>
+  </section>
+
+  <!-- Dashboard Content -->
+  <div class="container my-5">
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Toplam Ciro</div>
+          <div class="kpi-value text-primary" id="kpiRevenue">₺0</div>
+          <div class="kpi-change positive" id="revenueChange">-</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="kpi-card success">
+          <div class="kpi-label">Net Kâr</div>
+          <div class="kpi-value text-success" id="kpiProfit">₺0</div>
+          <div class="kpi-change positive" id="profitChange">-</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="kpi-card warning">
+          <div class="kpi-label">Müşteri Trafiği</div>
+          <div class="kpi-value text-warning" id="kpiTraffic">0</div>
+          <div class="kpi-change" id="trafficChange">-</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="kpi-card" style="border-left-color: #7c3aed;">
+          <div class="kpi-label">Ortalama Sepet</div>
+          <div class="kpi-value" style="color: #7c3aed;" id="kpiBasket">₺0</div>
+          <div class="kpi-change" id="basketChange">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-graph-up"></i> Aylık Gelir ve Kâr Trendi</h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-shop"></i> En İyi Mağazalar</h5>
+          </div>
+          <div class="card-body">
+            <div id="topStoresContainer" style="max-height: 400px; overflow-y: auto;">
+              <!-- Top stores will be inserted here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Mağaza Karşılaştırması</h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="storeComparisonChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-people"></i> Müşteri Trafiği Trendi</h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="trafficChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 3 - Advanced Comparisons -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Kâr Marjı Dağılımı</h5>
+            <span class="badge bg-primary">Mağaza Bazlı</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="profitMarginChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-graph-up-arrow"></i> Ciro vs Kâr İlişkisi</h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="revenueVsProfitChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 4 - Performance Metrics -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-percent"></i> Online Satış Oranı</h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container" style="height: 300px;">
+              <canvas id="onlineShareChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-bar-chart-line"></i> Mağaza Performans Karşılaştırması</h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="storePerformanceRadarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+    let revenueChart, storeComparisonChart, trafficChart, profitMarginChart, revenueVsProfitChart, onlineShareChart, storePerformanceRadarChart;
+
+    async function loadDashboardData() {
+      showLoading();
+      try {
+        const data = await apiRequest('/api/dashboard/summary');
+        
+        if (data.success) {
+          const { summary, trends, top_stores, store_performance } = data.data;
+          
+          // Update KPIs
+          document.getElementById('kpiRevenue').textContent = formatCurrency(summary.total_revenue);
+          document.getElementById('kpiProfit').textContent = formatCurrency(summary.total_profit);
+          document.getElementById('kpiTraffic').textContent = formatNumber(summary.total_traffic);
+          document.getElementById('kpiBasket').textContent = formatCurrency(summary.avg_basket, true);
+          
+          // Display top stores
+          displayTopStores(top_stores);
+          
+          // Create all charts
+          createRevenueChart(trends);
+          createStoreComparisonChart(store_performance);
+          createTrafficChart(trends);
+          createProfitMarginChart(store_performance);
+          createRevenueVsProfitChart(store_performance);
+          createOnlineShareChart(store_performance);
+          createStorePerformanceRadarChart(store_performance);
+        }
+      } catch (error) {
+        console.error('Error loading dashboard:', error);
+        showAlert('Veri yüklenirken hata oluştu', 'danger');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function displayTopStores(stores) {
+      const container = document.getElementById('topStoresContainer');
+      container.innerHTML = stores.map((store, index) => `
+        <div class="d-flex align-items-center mb-3 p-2 border-bottom">
+          <div class="me-3">
+            <span class="badge bg-primary rounded-circle" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">
+              ${index + 1}
+            </span>
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-bold">${store.store_name}</div>
+            <small class="text-muted">${store.city}</small>
+          </div>
+          <div class="text-end">
+            <div class="fw-bold text-success">${formatCurrency(store.total_profit)}</div>
+            <small class="text-muted">${formatPercentage(store.profit_margin)} kâr marjı</small>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function createRevenueChart(trends) {
+      const ctx = document.getElementById('revenueChart').getContext('2d');
+      
+      if (revenueChart) revenueChart.destroy();
+      
+      revenueChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: trends.map(t => t.ym),
+          datasets: [
+            {
+              label: 'Ciro',
+              data: trends.map(t => t.revenue),
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.1)',
+              fill: true,
+              tension: 0.4
+            },
+            {
+              label: 'Kâr',
+              data: trends.map(t => t.profit),
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+              fill: true,
+              tension: 0.4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top'
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return context.dataset.label + ': ' + formatCurrency(context.parsed.y);
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return formatCurrency(value);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function createStoreComparisonChart(stores) {
+      const ctx = document.getElementById('storeComparisonChart').getContext('2d');
+      
+      if (storeComparisonChart) storeComparisonChart.destroy();
+      
+      storeComparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: stores.map(s => s.store_name),
+          datasets: [
+            {
+              label: 'Ciro',
+              data: stores.map(s => s.revenue),
+              backgroundColor: '#2563eb'
+            },
+            {
+              label: 'Kâr',
+              data: stores.map(s => s.profit),
+              backgroundColor: '#10b981'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top'
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return context.dataset.label + ': ' + formatCurrency(context.parsed.y);
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return formatCurrency(value);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function createTrafficChart(trends) {
+      const ctx = document.getElementById('trafficChart').getContext('2d');
+      
+      if (trafficChart) trafficChart.destroy();
+      
+      trafficChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: trends.map(t => t.ym),
+          datasets: [{
+            label: 'Müşteri Trafiği',
+            data: trends.map(t => t.traffic),
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top'
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return 'Trafik: ' + formatNumber(context.parsed.y);
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return formatNumber(value);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function createProfitMarginChart(stores) {
+      const ctx = document.getElementById('profitMarginChart').getContext('2d');
+      
+      if (profitMarginChart) profitMarginChart.destroy();
+      
+      const margins = stores.map(s => ((s.profit / s.revenue) * 100).toFixed(2));
+      
+      profitMarginChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: stores.map(s => s.store_name),
+          datasets: [{
+            data: margins,
+            backgroundColor: [
+              '#2563eb',
+              '#10b981',
+              '#f59e0b',
+              '#ef4444',
+              '#7c3aed'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right'
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return context.label + ': %' + context.parsed;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function createRevenueVsProfitChart(stores) {
+      const ctx = document.getElementById('revenueVsProfitChart').getContext('2d');
+      
+      if (revenueVsProfitChart) revenueVsProfitChart.destroy();
+      
+      revenueVsProfitChart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+          datasets: stores.map(s => ({
+            label: s.store_name,
+            data: [{ x: parseFloat(s.revenue), y: parseFloat(s.profit) }],
+            backgroundColor: '#2563eb',
+            pointRadius: 8,
+            pointHoverRadius: 12
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return context.dataset.label + ': Ciro ' + formatCurrency(context.parsed.x) + ', Kâr ' + formatCurrency(context.parsed.y);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: 'Ciro (₺)'
+              },
+              ticks: {
+                callback: function(value) {
+                  return formatCurrency(value);
+                }
+              }
+            },
+            y: {
+              title: {
+                display: true,
+                text: 'Kâr (₺)'
+              },
+              ticks: {
+                callback: function(value) {
+                  return formatCurrency(value);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function createOnlineShareChart(stores) {
+      const ctx = document.getElementById('onlineShareChart').getContext('2d');
+      
+      if (onlineShareChart) onlineShareChart.destroy();
+      
+      onlineShareChart = new Chart(ctx, {
+        type: 'polarArea',
+        data: {
+          labels: stores.map(s => s.store_name),
+          datasets: [{
+            data: stores.map(s => ((parseFloat(s.revenue) * 0.22) / 1000).toFixed(0)), // Simulated online share
+            backgroundColor: [
+              'rgba(37, 99, 235, 0.5)',
+              'rgba(16, 185, 129, 0.5)',
+              'rgba(245, 158, 11, 0.5)',
+              'rgba(239, 68, 68, 0.5)',
+              'rgba(124, 58, 237, 0.5)'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }
+      });
+    }
+
+    function createStorePerformanceRadarChart(stores) {
+      const ctx = document.getElementById('storePerformanceRadarChart').getContext('2d');
+      
+      if (storePerformanceRadarChart) storePerformanceRadarChart.destroy();
+      
+      // Normalize values for radar chart (0-100 scale)
+      const maxRevenue = Math.max(...stores.map(s => parseFloat(s.revenue)));
+      const maxProfit = Math.max(...stores.map(s => parseFloat(s.profit)));
+      
+      storePerformanceRadarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: stores.map(s => s.store_name),
+          datasets: [
+            {
+              label: 'Ciro',
+              data: stores.map(s => (parseFloat(s.revenue) / maxRevenue * 100).toFixed(0)),
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.2)'
+            },
+            {
+              label: 'Kâr',
+              data: stores.map(s => (parseFloat(s.profit) / maxProfit * 100).toFixed(0)),
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.2)'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              beginAtZero: true,
+              max: 100
+            }
+          }
+        }
+      });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      setActiveNav('/dashboard.html');
+      loadDashboardData();
+    });
+  </script>
+</body>
+</html>

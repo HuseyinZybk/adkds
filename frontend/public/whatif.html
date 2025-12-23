@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Senaryo Analizi - Retail DSS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    #whatifMap { height: 400px; }
+    .result-card {
+      border-left: 4px solid #2563eb;
+      background: linear-gradient(135deg, #f8fafc, #ffffff);
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="bi bi-graph-up-arrow"></i> Retail DSS
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Ana Sayfa</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/dashboard.html">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/map.html">Mağaza Haritası</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/workforce.html">Personel Verimliliği</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="/whatif.html">Senaryo Analizi</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <section class="py-4" style="background: linear-gradient(135deg, #2563eb, #7c3aed); color: white;">
+    <div class="container">
+      <h2 class="fw-bold mb-0"><i class="bi bi-lightbulb-fill"></i> What-If Senaryo Analizi</h2>
+      <p class="mb-0">Yeni mağaza konumları için kârlılık tahmini yapın</p>
+    </div>
+  </section>
+
+  <!-- What-If Simulator -->
+  <div class="container my-5">
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-map"></i> Konum Seçin</h5>
+          </div>
+          <div class="card-body p-0">
+            <div id="whatifMap"></div>
+            <div class="p-3">
+              <div class="row g-2">
+                <div class="col-6">
+                  <label class="form-label small">Enlem (Latitude)</label>
+                  <input type="number" step="0.000001" class="form-control form-control-sm" id="lat" value="38.4237">
+                </div>
+                <div class="col-6">
+                  <label class="form-label small">Boylam (Longitude)</label>
+                  <input type="number" step="0.000001" class="form-control form-control-sm" id="lng" value="27.1428">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-sliders"></i> Senaryo Parametreleri</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Senaryo Adı</label>
+              <input type="text" class="form-control" id="scenarioName" placeholder="Örn: Alsancak Yeni Mağaza">
+            </div>
+            
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Aylık Kira Maliyeti (₺)</label>
+                <input type="number" class="form-control" id="rentCost" value="50000">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Beklenen Müşteri Trafiği</label>
+                <input type="number" class="form-control" id="expectedTraffic" value="5000">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Personel Sayısı</label>
+                <input type="number" class="form-control" id="staffCount" value="10">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Ortalama Maaş (₺)</label>
+                <input type="number" class="form-control" id="avgWage" value="28000">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Rekabet Endeksi (0-1)</label>
+                <input type="number" step="0.1" min="0" max="1" class="form-control" id="competitionIndex" value="0.5">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Online Satış Payı (%)</label>
+                <input type="number" step="0.01" min="0" max="1" class="form-control" id="onlineShare" value="0.20">
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-lg w-100 mt-4" onclick="runSimulation()">
+              <i class="bi bi-play-fill"></i> Simülasyonu Çalıştır
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card result-card" id="resultCard" style="display: none;">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-bar-chart-fill"></i> Tahmin Sonuçları</h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3 mb-4">
+              <div class="col-6">
+                <div class="p-3 bg-light rounded">
+                  <div class="text-muted small mb-1">Tahmini Ciro</div>
+                  <div class="h4 mb-0 text-primary fw-bold" id="resultRevenue">₺0</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 bg-light rounded">
+                  <div class="text-muted small mb-1">Tahmini Kâr</div>
+                  <div class="h4 mb-0 text-success fw-bold" id="resultProfit">₺0</div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="p-3 bg-light rounded">
+                  <div class="text-muted small mb-1">Kâr Marjı</div>
+                  <div class="h4 mb-0 fw-bold" id="resultMargin">0%</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-light border mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>Risk Değerlendirmesi</strong>
+                <span id="riskBadge"></span>
+              </div>
+              <div class="progress" style="height: 20px;">
+                <div class="progress-bar" id="riskBar" role="progressbar" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="alert alert-info mb-3">
+              <strong>Performans Sınıfı:</strong>
+              <div class="mt-2" id="clusterLabel"></div>
+            </div>
+
+            <div class="alert alert-warning mb-3">
+              <strong>Önerilen Personel:</strong>
+              <div class="mt-2">
+                <span class="badge bg-warning text-dark fs-5" id="recommendedStaff">0</span> çalışan
+              </div>
+              <small class="text-muted d-block mt-2">
+                Çalışan başına beklenen ciro: <strong id="revenuePerStaff">₺0</strong>
+              </small>
+            </div>
+
+            <div class="alert alert-primary">
+              <strong><i class="bi bi-lightbulb"></i> Tavsiye:</strong>
+              <p class="mb-0 mt-2" id="recommendation"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario History -->
+        <div class="card mt-4">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> Geçmiş Senaryolar</h5>
+          </div>
+          <div class="card-body" id="scenarioHistory" style="max-height: 400px; overflow-y: auto;">
+            <!-- History will be populated here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+    let map;
+    let marker;
+
+    function initMap() {
+      // Initialize map
+      map = L.map('whatifMap').setView([38.4237, 27.1428], 12);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      // Add click handler
+      map.on('click', function(e) {
+        const { lat, lng } = e.latlng;
+        document.getElementById('lat').value = lat.toFixed(6);
+        document.getElementById('lng').value = lng.toFixed(6);
+        updateMarker(lat, lng);
+      });
+
+      // Initial marker
+      updateMarker(38.4237, 27.1428);
+      
+      // Load existing stores as reference
+      loadExistingStores();
+    }
+
+    async function loadExistingStores() {
+      try {
+        const data = await apiRequest('/api/stores');
+        if (data.success) {
+          data.data.forEach(store => {
+            const lat = parseFloat(store.lat);
+            const lng = parseFloat(store.lng);
+            
+            if (!isNaN(lat) && !isNaN(lng)) {
+              L.circleMarker([lat, lng], {
+                radius: 8,
+                fillColor: '#10b981',
+                color: '#fff',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.8
+              }).addTo(map).bindPopup(`<strong>${store.store_name}</strong><br>${store.district}, ${store.city}`);
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Error loading stores:', error);
+      }
+    }
+
+    function updateMarker(lat, lng) {
+      if (marker) {
+        map.removeLayer(marker);
+      }
+      
+      marker = L.marker([lat, lng], {
+        icon: L.divIcon({
+          className: 'custom-marker',
+          html: '<div style="background-color: #ef4444; width: 40px; height: 40px; border-radius: 50%; border: 4px solid white; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.3);"><i class="bi bi-plus-lg"></i></div>',
+          iconSize: [40, 40]
+        })
+      }).addTo(map);
+      
+      map.setView([lat, lng], 15);
+    }
+
+    async function runSimulation() {
+      const params = {
+        scenario_name: document.getElementById('scenarioName').value || 'Unnamed Scenario',
+        lat: parseFloat(document.getElementById('lat').value),
+        lng: parseFloat(document.getElementById('lng').value),
+        rent_cost: parseFloat(document.getElementById('rentCost').value),
+        expected_traffic: parseInt(document.getElementById('expectedTraffic').value),
+        staff_count: parseInt(document.getElementById('staffCount').value),
+        avg_wage: parseFloat(document.getElementById('avgWage').value),
+        competition_index: parseFloat(document.getElementById('competitionIndex').value),
+        online_share: parseFloat(document.getElementById('onlineShare').value)
+      };
+
+      showLoading();
+      try {
+        const data = await apiRequest('/api/whatif', {
+          method: 'POST',
+          body: JSON.stringify(params)
+        });
+
+        if (data.success) {
+          displayResults(data.data);
+          loadScenarioHistory();
+          showAlert('Simülasyon başarıyla tamamlandı!', 'success');
+        }
+      } catch (error) {
+        console.error('Error running simulation:', error);
+        showAlert('Simülasyon çalıştırılırken hata oluştu', 'danger');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function displayResults(result) {
+      document.getElementById('resultCard').style.display = 'block';
+      
+      // Revenue and Profit
+      document.getElementById('resultRevenue').textContent = formatCurrency(result.predicted_revenue);
+      document.getElementById('resultProfit').textContent = formatCurrency(result.predicted_profit);
+      document.getElementById('resultMargin').textContent = formatPercentage(result.profit_margin);
+      
+      // Risk
+      const riskColors = {
+        'Low': { bg: 'bg-success', text: '✓ Düşük Risk' },
+        'Medium': { bg: 'bg-warning', text: '⚠ Orta Risk' },
+        'High': { bg: 'bg-danger', text: '✗ Yüksek Risk' }
+      };
+      
+      const risk = riskColors[result.risk_label] || riskColors['Medium'];
+      document.getElementById('riskBadge').innerHTML = `<span class="badge ${risk.bg}">${risk.text}</span>`;
+      
+      const riskBar = document.getElementById('riskBar');
+      riskBar.className = `progress-bar ${risk.bg}`;
+      riskBar.style.width = `${result.risk_score * 100}%`;
+      
+      // Cluster
+      document.getElementById('clusterLabel').innerHTML = `<span class="badge bg-info fs-6">${result.cluster_label}</span>`;
+      
+      // Staff recommendation
+      document.getElementById('recommendedStaff').textContent = result.recommended_staff;
+      document.getElementById('revenuePerStaff').textContent = formatCurrency(result.expected_revenue_per_staff);
+      
+      // Recommendation
+      document.getElementById('recommendation').textContent = result.action_recommendation;
+      
+      // Scroll to results
+      document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function loadScenarioHistory() {
+      try {
+        const data = await apiRequest('/api/whatif/history');
+        
+        if (data.success && data.data.length > 0) {
+          const container = document.getElementById('scenarioHistory');
+          container.innerHTML = data.data.map(scenario => {
+            const riskClass = scenario.risk_label === 'Low' ? 'success' : 
+                             scenario.risk_label === 'High' ? 'danger' : 'warning';
+            
+            return `
+              <div class="mb-3 p-3 border rounded">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <strong>${scenario.scenario_name}</strong>
+                  <span class="badge bg-${riskClass}">${scenario.risk_label}</span>
+                </div>
+                <div class="small text-muted mb-2">
+                  <i class="bi bi-geo-alt"></i> ${scenario.lat.toFixed(4)}, ${scenario.lng.toFixed(4)}
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-success"><strong>${formatCurrency(scenario.predicted_revenue)}</strong></span>
+                  <span class="text-muted">${formatCurrency(scenario.predicted_profit)} kâr</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          document.getElementById('scenarioHistory').innerHTML = '<p class="text-muted text-center">Henüz senaryo yok</p>';
+        }
+      } catch (error) {
+        console.error('Error loading history:', error);
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      setActiveNav('/whatif.html');
+      initMap();
+      loadScenarioHistory();
+    });
+  </script>
+</body>
+</html>

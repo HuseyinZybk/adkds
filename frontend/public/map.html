@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mağaza Haritası - Retail DSS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    #map { height: 600px; }
+    .store-popup h6 { margin-bottom: 10px; font-weight: 700; }
+    .store-popup .badge { margin-right: 5px; }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="bi bi-graph-up-arrow"></i> Retail DSS
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Ana Sayfa</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/dashboard.html">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="/map.html">Mağaza Haritası</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/workforce.html">Personel Verimliliği</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/whatif.html">Senaryo Analizi</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <section class="py-4" style="background: linear-gradient(135deg, #2563eb, #7c3aed); color: white;">
+    <div class="container">
+      <h2 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill"></i> Mağaza Haritası</h2>
+      <p class="mb-0">Tüm mağazaları harita üzerinde görüntüleyin</p>
+    </div>
+  </section>
+
+  <!-- Map Section -->
+  <div class="container my-5">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-body p-0">
+            <div id="map"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-list-ul"></i> Mağaza Listesi</h5>
+          </div>
+          <div class="card-body" id="storeList" style="max-height: 600px; overflow-y: auto;">
+            <!-- Store list will be populated here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Store Details Modal -->
+  <div class="modal fade" id="storeDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header" style="background: linear-gradient(135deg, #2563eb, #7c3aed); color: white;">
+          <h5 class="modal-title"><i class="bi bi-shop"></i> Mağaza Detayları</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="storeDetailsContent">
+          <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Yükleniyor...</span>
+            </div>
+            <p class="mt-3">Mağaza detayları yükleniyor...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+    let map;
+    let markers = [];
+
+    async function initMap() {
+      // Initialize map centered on Izmir
+      map = L.map('map').setView([38.4237, 27.1428], 12);
+
+      // Add tile layer
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      // Load stores
+      await loadStores();
+    }
+
+    async function loadStores() {
+      showLoading();
+      try {
+        const data = await apiRequest('/api/stores');
+        
+        if (data.success) {
+          displayStoresOnMap(data.data);
+          displayStoreList(data.data);
+        }
+      } catch (error) {
+        console.error('Error loading stores:', error);
+        showAlert('Mağazalar yüklenirken hata oluştu', 'danger');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function displayStoresOnMap(stores) {
+      // Clear existing markers
+      markers.forEach(marker => map.removeLayer(marker));
+      markers = [];
+
+      console.log('Displaying stores on map:', stores);
+
+      stores.forEach((store, index) => {
+        // Convert lat/lng to numbers
+        const lat = parseFloat(store.lat);
+        const lng = parseFloat(store.lng);
+        
+        console.log(`Store ${store.store_name}: lat=${lat}, lng=${lng}`);
+        
+        if (isNaN(lat) || isNaN(lng)) {
+          console.error(`Invalid coordinates for store ${store.store_name}`);
+          return;
+        }
+
+        // Create custom icon based on status
+        const iconColor = store.status === 'active' ? 'green' : 'red';
+        const icon = L.divIcon({
+          className: 'custom-marker',
+          html: `<div style="background-color: ${iconColor}; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">${index + 1}</div>`,
+          iconSize: [30, 30]
+        });
+
+        // Create marker
+        const marker = L.marker([lat, lng], { icon })
+          .addTo(map)
+          .bindPopup(createStorePopup(store));
+
+        marker.storeId = store.store_id;
+        markers.push(marker);
+      });
+
+      console.log(`Added ${markers.length} markers to map`);
+
+      // Fit map to show all markers
+      if (markers.length > 0) {
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.1));
+      }
+    }
+
+    function createStorePopup(store) {
+      return `
+        <div class="store-popup" style="min-width: 250px;">
+          <h6>${store.store_name}</h6>
+          <p class="mb-2 small">
+            <i class="bi bi-geo-alt"></i> ${store.district}, ${store.city}<br>
+            <i class="bi bi-pin-map"></i> ${store.address || 'Adres bilgisi yok'}<br>
+            <i class="bi bi-tag"></i> ${store.store_code}<br>
+            <i class="bi bi-shop"></i> ${store.channel_type}
+          </p>
+          <span class="badge ${store.status === 'active' ? 'badge-success' : 'badge-danger'}">
+            ${store.status === 'active' ? '✓ Aktif' : '✗ Kapalı'}
+          </span>
+          <hr>
+          <button class="btn btn-sm btn-primary w-100" onclick="viewStoreDetails(${store.store_id})">
+            Detayları Gör
+          </button>
+        </div>
+      `;
+    }
+
+    function displayStoreList(stores) {
+      const container = document.getElementById('storeList');
+      console.log('Displaying store list:', stores);
+      container.innerHTML = stores.map((store, index) => `
+        <div class="mb-3 p-3 border rounded" style="cursor: pointer;" onclick="focusStore(${store.store_id})">
+          <div class="d-flex align-items-start">
+            <div class="me-3">
+              <span class="badge bg-primary rounded-circle" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">
+                ${index + 1}
+              </span>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="mb-1">${store.store_name}</h6>
+              <p class="mb-1 text-muted small">
+                <i class="bi bi-tag"></i> ${store.store_code}<br>
+                <i class="bi bi-geo-alt"></i> ${store.district}, ${store.city}<br>
+                <i class="bi bi-pin-map"></i> ${store.address || 'Adres bilgisi yok'}
+              </p>
+              <span class="badge ${store.status === 'active' ? 'badge-success' : 'badge-danger'}">
+                ${store.status === 'active' ? 'Aktif' : 'Kapalı'}
+              </span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function focusStore(storeId) {
+      const marker = markers.find(m => m.storeId === storeId);
+      if (marker) {
+        map.setView(marker.getLatLng(), 15);
+        marker.openPopup();
+      }
+    }
+
+    async function viewStoreDetails(storeId) {
+      // Show modal
+      const modal = new bootstrap.Modal(document.getElementById('storeDetailsModal'));
+      modal.show();
+      
+      try {
+        // Fetch store details
+        const data = await apiRequest(`/api/stores/${storeId}`);
+        
+        if (data.success) {
+          const { store, sales, hr, employee_summary } = data.data;
+          
+          // Calculate metrics
+          const latestSales = sales[0] || {};
+          const latestHR = hr[0] || {};
+          const profitMargin = latestSales.net_sales ? ((latestSales.net_profit / latestSales.net_sales) * 100).toFixed(2) : 0;
+          
+          // Build detailed content
+          const content = `
+            <div class="store-details">
+              <div class="row mb-4">
+                <div class="col-md-6">
+                  <h6 class="text-primary"><i class="bi bi-info-circle"></i> Temel Bilgiler</h6>
+                  <table class="table table-sm">
+                    <tr><td><strong>Mağaza Adı:</strong></td><td>${store.store_name}</td></tr>
+                    <tr><td><strong>Kod:</strong></td><td>${store.store_code}</td></tr>
+                    <tr><td><strong>Şehir:</strong></td><td>${store.district}, ${store.city}</td></tr>
+                    <tr><td><strong>Adres:</strong></td><td>${store.address || 'Belirtilmemiş'}</td></tr>
+                    <tr><td><strong>Kanal:</strong></td><td>${store.channel_type}</td></tr>
+                    <tr><td><strong>Durum:</strong></td><td><span class="badge badge-success">Aktif</span></td></tr>
+                  </table>
+                </div>
+                <div class="col-md-6">
+                  <h6 class="text-primary"><i class="bi bi-geo-alt"></i> Konum Bilgileri</h6>
+                  <table class="table table-sm">
+                    <tr><td><strong>Enlem:</strong></td><td>${store.lat}</td></tr>
+                    <tr><td><strong>Boylam:</strong></td><td>${store.lng}</td></tr>
+                    <tr><td><strong>Açılış:</strong></td><td>${new Date(store.opening_date).toLocaleDateString('tr-TR')}</td></tr>
+                  </table>
+                  <div class="mt-3">
+                    <a href="https://www.google.com/maps?q=${store.lat},${store.lng}" target="_blank" class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-map"></i> Google Maps'te Aç
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <div class="col-md-3">
+                  <div class="card bg-light">
+                    <div class="card-body text-center">
+                      <div class="text-muted small">Son Ay Cirosu</div>
+                      <div class="h5 text-primary mb-0">${formatCurrency(latestSales.net_sales || 0)}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="card bg-light">
+                    <div class="card-body text-center">
+                      <div class="text-muted small">Net Kâr</div>
+                      <div class="h5 text-success mb-0">${formatCurrency(latestSales.net_profit || 0)}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="card bg-light">
+                    <div class="card-body text-center">
+                      <div class="text-muted small">Kâr Marjı</div>
+                      <div class="h5 text-warning mb-0">${profitMargin}%</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="card bg-light">
+                    <div class="card-body text-center">
+                      <div class="text-muted small">Müşteri Trafiği</div>
+                      <div class="h5 text-info mb-0">${formatNumber(latestSales.customer_traffic || 0)}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <div class="col-md-12">
+                  <h6 class="text-primary"><i class="bi bi-people"></i> Personel Bilgileri</h6>
+                  <table class="table table-sm">
+                    <tr><td><strong>Toplam Çalışan:</strong></td><td>${employee_summary.count || 0}</td></tr>
+                    <tr><td><strong>Toplam Maaş:</strong></td><td>${formatCurrency(employee_summary.total_salary || 0)}</td></tr>
+                    <tr><td><strong>Toplam Ciro Katkısı:</strong></td><td>${formatCurrency(employee_summary.total_revenue || 0)}</td></tr>
+                    <tr><td><strong>Personel Başına Ortalama Ciro:</strong></td><td>${formatCurrency((employee_summary.total_revenue / employee_summary.count) || 0)}</td></tr>
+                    <tr><td><strong>Personel Başına Maliyet:</strong></td><td>${formatCurrency((employee_summary.total_salary / employee_summary.count) || 0)}</td></tr>
+                  </table>
+                </div>
+              </div>
+
+              ${sales.length > 0 ? `
+              <div class="row">
+                <div class="col-md-12">
+                  <h6 class="text-primary"><i class="bi bi-graph-up"></i> Son 6 Aylık Performans</h6>
+                  <table class="table table-striped table-sm">
+                    <thead>
+                      <tr>
+                        <th>Ay</th>
+                        <th>Ciro</th>
+                        <th>Kâr</th>
+                        <th>Trafik</th>
+                        <th>İşlemler</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${sales.map(s => `
+                        <tr>
+                          <td>${s.ym}</td>
+                          <td>${formatCurrency(s.net_sales)}</td>
+                          <td>${formatCurrency(s.net_profit)}</td>
+                          <td>${formatNumber(s.customer_traffic)}</td>
+                          <td>${formatNumber(s.transactions)}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              ` : ''}
+            </div>
+          `;
+          
+          document.getElementById('storeDetailsContent').innerHTML = content;
+        }
+      } catch (error) {
+        console.error('Error loading store details:', error);
+        document.getElementById('storeDetailsContent').innerHTML = `
+          <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle"></i> Mağaza detayları yüklenirken bir hata oluştu.
+          </div>
+        `;
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      setActiveNav('/map.html');
+      initMap();
+    });
+  </script>
+</body>
+</html>

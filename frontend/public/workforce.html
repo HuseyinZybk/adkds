@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personel Verimliliği - Retail DSS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="bi bi-graph-up-arrow"></i> Retail DSS
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Ana Sayfa</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/dashboard.html">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/map.html">Mağaza Haritası</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="/workforce.html">Personel Verimliliği</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/whatif.html">Senaryo Analizi</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <section class="py-4" style="background: linear-gradient(135deg, #2563eb, #7c3aed); color: white;">
+    <div class="container">
+      <h2 class="fw-bold mb-0"><i class="bi bi-people-fill"></i> Personel Verimliliği</h2>
+      <p class="mb-0">Çalışan performans analizi ve verimlilik göstergeleri</p>
+    </div>
+  </section>
+
+  <!-- Workforce Content -->
+  <div class="container my-5">
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Toplam Çalışan</div>
+          <div class="kpi-value text-primary" id="totalEmployees">0</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="kpi-card success">
+          <div class="kpi-label">⭐ Yıldız Personel</div>
+          <div class="kpi-value text-success" id="starEmployees">0</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="kpi-card" style="border-left-color: #3b82f6;">
+          <div class="kpi-label">✓ Verimli</div>
+          <div class="kpi-value" style="color: #3b82f6;" id="efficientEmployees">0</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="kpi-card warning">
+          <div class="kpi-label">⚠ Geliştirilmeli</div>
+          <div class="kpi-value text-warning" id="needsImprovementEmployees">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="row align-items-end">
+          <div class="col-md-4">
+            <label class="form-label">Mağaza Filtrele</label>
+            <select class="form-select" id="storeFilter">
+              <option value="">Tüm Mağazalar</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Performans Durumu</label>
+            <select class="form-select" id="statusFilter">
+              <option value="">Tümü</option>
+              <option value="Yıldız Personel">⭐ Yıldız Personel</option>
+              <option value="Verimli">✓ Verimli</option>
+              <option value="Geliştirilmeli">⚠ Geliştirilmeli</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <button class="btn btn-primary w-100" onclick="applyFilters()">
+              <i class="bi bi-filter"></i> Filtrele
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employee Table -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-table"></i> Çalışan Performans Tablosu</h5>
+        <span class="badge bg-primary" id="employeeCount">0 çalışan</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0" id="employeeTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Ad Soyad</th>
+                <th>Mağaza ID</th>
+                <th>Maliyet (Maaş)</th>
+                <th>Ciro Katkısı</th>
+                <th>Verimlilik Oranı</th>
+                <th>Performans</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Employee rows will be inserted here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store Efficiency Comparison -->
+    <div class="card mt-4">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Mağaza Bazında Verimlilik Karşılaştırması</h5>
+      </div>
+      <div class="card-body" id="storeEfficiencyContainer">
+        <!-- Store efficiency data will be inserted here -->
+      </div>
+    </div>
+
+    <!-- Salary Adjustment Recommendations -->
+    <div class="card mt-4">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-cash-coin"></i> Maaş Ayarlama Önerileri</h5>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle"></i> <strong>Performansa Dayalı Maaş Önerileri</strong>
+          <p class="mb-0 mt-2">Yüksek performanslı çalışanlar için artış ve düşük performanslı çalışanlar için ayarlama önerileri</p>
+        </div>
+        <div id="salaryRecommendationsContainer">
+          <!-- Salary recommendations will be inserted here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Employee Contribution Chart -->
+    <div class="row g-4 mt-2">
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-graph-up-arrow"></i> Çalışan Ciro Katkısı vs Maliyet</h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container" style="height: 400px;">
+              <canvas id="employeeContributionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Verimlilik Oranı Dağılımı</h5>
+          </div>
+          <div class="card-body">
+            <div class="chart-container" style="height: 400px;">
+              <canvas id="efficiencyDistributionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    let allEmployees = [];
+    let filteredEmployees = [];
+
+    async function loadWorkforceData() {
+      showLoading();
+      try {
+        // Load employee performance
+        const empData = await apiRequest('/api/employees/performance');
+        
+        // Load stores for filter
+        const storesData = await apiRequest('/api/stores');
+        
+        // Load store efficiency
+        const effData = await apiRequest('/api/employees/by-store');
+        
+        if (empData.success) {
+          allEmployees = empData.data.employees;
+          filteredEmployees = [...allEmployees];
+          
+          // Update summary
+          const summary = empData.data.summary;
+          document.getElementById('totalEmployees').textContent = summary.total_employees || 0;
+          document.getElementById('starEmployees').textContent = summary.star_count || 0;
+          document.getElementById('efficientEmployees').textContent = summary.efficient_count || 0;
+          document.getElementById('needsImprovementEmployees').textContent = summary.needs_improvement_count || 0;
+          
+          // Populate store filter
+          if (storesData.success) {
+            populateStoreFilter(storesData.data);
+          }
+          
+          // Display employees
+          displayEmployees(filteredEmployees);
+          createEmployeeContributionChart(filteredEmployees);
+          createEfficiencyDistributionChart(filteredEmployees);
+          
+          // Display store efficiency
+          if (effData.success) {
+            displayStoreEfficiency(effData.data);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading workforce data:', error);
+        showAlert('Veri yüklenirken hata oluştu', 'danger');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function populateStoreFilter(stores) {
+      const select = document.getElementById('storeFilter');
+      stores.forEach(store => {
+        const option = document.createElement('option');
+        option.value = store.store_id;
+        option.textContent = store.store_name;
+        select.appendChild(option);
+      });
+    }
+
+    function displayEmployees(employees) {
+      const tbody = document.querySelector('#employeeTable tbody');
+      document.getElementById('employeeCount').textContent = `${employees.length} çalışan`;
+      
+      tbody.innerHTML = employees.map((emp, index) => {
+        const statusClass = emp.performans_durumu === 'Yıldız Personel' ? 'status-star' : 
+                           emp.performans_durumu === 'Verimli' ? 'status-efficient' : 
+                           'status-needs-improvement';
+        
+        return `
+          <tr>
+            <td>${index + 1}</td>
+            <td><strong>${emp.full_name}</strong></td>
+            <td>${emp.store_id}</td>
+            <td>${formatCurrency(emp.maliyet)}</td>
+            <td class="text-success"><strong>${formatCurrency(emp.ciro_katkisi)}</strong></td>
+            <td>
+              <span class="badge bg-primary">${formatNumber(emp.verimlilik_orani, 2)}x</span>
+            </td>
+            <td>
+              <span class="${statusClass}">${emp.performans_durumu}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function displayStoreEfficiency(stores) {
+      const container = document.getElementById('storeEfficiencyContainer');
+      container.innerHTML = stores.map(store => {
+        const efficiency = store.store_efficiency || 0;
+        const efficiencyClass = efficiency >= 6 ? 'success' : efficiency >= 4 ? 'info' : 'warning';
+        const efficiencyPercent = Math.min(100, (efficiency / 8) * 100);
+        
+        return `
+          <div class="mb-4">
+            <div class="d-flex justify-content-between mb-2">
+              <div>
+                <strong>${store.store_name}</strong>
+                <span class="ms-2 text-muted">${store.employee_count} çalışan</span>
+              </div>
+              <div class="text-end">
+                <span class="badge bg-${efficiencyClass}">${formatNumber(efficiency, 2)}x verimlilik</span>
+              </div>
+            </div>
+            <div class="progress" style="height: 25px;">
+              <div class="progress-bar bg-${efficiencyClass}" role="progressbar" 
+                   style="width: ${efficiencyPercent}%"
+                   aria-valuenow="${efficiencyPercent}" aria-valuemin="0" aria-valuemax="100">
+                ${formatCurrency(store.total_revenue)} ciro
+              </div>
+            </div>
+            <div class="d-flex justify-content-between mt-1 small text-muted">
+              <span>Maliyet: ${formatCurrency(store.total_salary)}</span>
+              <span>Gelir/Çalışan: ${formatCurrency(store.total_revenue / store.employee_count)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyFilters() {
+      const storeId = document.getElementById('storeFilter').value;
+      const status = document.getElementById('statusFilter').value;
+      
+      filteredEmployees = allEmployees.filter(emp => {
+        if (storeId && emp.store_id != storeId) return false;
+        if (status && emp.performans_durumu !== status) return false;
+        return true;
+      });
+      
+      displayEmployees(filteredEmployees);
+
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      setActiveNav('/workforce.html');
+      loadWorkforceData();
+    });
+
+    // --- BU KISMI MEVCUT SCRIPTINIZIN EN ALTINA YAPIŞTIRIN ---
+
+    // Global değişkenler (Grafikleri yenilerken eskilerini silmek için gerekli)
+    let chartInstanceContribution = null;
+    let chartInstanceEfficiency = null;
+
+    function createEmployeeContributionChart(employees) {
+      const ctx = document.getElementById('employeeContributionChart').getContext('2d');
+
+      // Eğer daha önce çizilmiş bir grafik varsa temizle (üst üste binmeyi önler)
+      if (chartInstanceContribution) {
+        chartInstanceContribution.destroy();
+      }
+
+      chartInstanceContribution = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Çalışanlar',
+            data: employees.map(emp => ({
+              x: parseFloat(emp.maliyet),       // X Ekseni: Maaş/Maliyet
+              y: parseFloat(emp.ciro_katkisi),  // Y Ekseni: Ciro Katkısı
+              name: emp.full_name,              // Tooltip için isim
+              status: emp.performans_durumu
+            })),
+            backgroundColor: employees.map(emp => {
+              // Duruma göre renkler (Yeşil, Mavi, Kırmızı)
+              if (emp.performans_durumu === 'Yıldız Personel') return 'rgba(16, 185, 129, 0.7)';
+              if (emp.performans_durumu === 'Verimli') return 'rgba(37, 99, 235, 0.7)';
+              return 'rgba(239, 68, 68, 0.7)';
+            }),
+            borderColor: employees.map(emp => {
+              if (emp.performans_durumu === 'Yıldız Personel') return '#10b981';
+              if (emp.performans_durumu === 'Verimli') return '#2563eb';
+              return '#ef4444';
+            }),
+            borderWidth: 1,
+            pointRadius: 6,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }, // Tek tip veri olduğu için lejanta gerek yok
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const p = context.raw;
+                  return `${p.name}: Maliyet ${formatCurrency(p.x)} - Ciro ${formatCurrency(p.y)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Maliyet (TL)' },
+              ticks: { callback: (val) => formatCurrency(val) }
+            },
+            y: {
+              title: { display: true, text: 'Ciro Katkısı (TL)' },
+              ticks: { callback: (val) => formatCurrency(val) }
+            }
+          }
+        }
+      });
+    }
+
+    function createEfficiencyDistributionChart(employees) {
+      const ctx = document.getElementById('efficiencyDistributionChart').getContext('2d');
+
+      if (chartInstanceEfficiency) {
+        chartInstanceEfficiency.destroy();
+      }
+
+      // Verileri say: Hangi statüde kaç kişi var?
+      let counts = {
+        'Yıldız Personel': 0,
+        'Verimli': 0,
+        'Diğer': 0
+      };
+
+      employees.forEach(emp => {
+        if (counts[emp.performans_durumu] !== undefined) {
+          counts[emp.performans_durumu]++;
+        } else {
+          counts['Diğer']++; // Tanımsız veya 'Geliştirilmeli' olanlar
+        }
+      });
+
+      chartInstanceEfficiency = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Yıldız Personel', 'Verimli', 'Geliştirilmeli'],
+          datasets: [{
+            data: [counts['Yıldız Personel'], counts['Verimli'], counts['Diğer']],
+            backgroundColor: [
+              '#10b981', // Yeşil
+              '#2563eb', // Mavi
+              '#ef4444'  // Kırmızı
+            ],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' },
+            title: { display: false }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
